@@ -199,27 +199,14 @@ function initFAQ() {
 /* ---------- 6. Room booking form ---------- */
 
 /*
-  Availability check.
-  Phase 2 (front-end): uses the sample bookings below so the page can be tested.
-  Phase 3 (back-end): replace the body of checkAvailability() with a fetch() call
-  to the Express server, e.g.
-      const res = await fetch(`/api/availability?room=${roomId}&date=${date}&start=${start}&hours=${hours}`);
-      return await res.json();   // { available: true/false, message: "..." }
+  Availability check + booking submission (Phase 3).
+  Both talk to the Express backend (backend/app.js):
+    GET  /api/availability?room=&date=&start=&hours=  -> { available, message }
+    POST /api/bookings  (JSON form data)              -> 201 confirmed / 400 invalid / 409 declined
+  Bookings are stored on the server, so every visitor sees the same availability.
 */
-const SAMPLE_BOOKINGS = [
-  // Each booking: room id, YYYY-MM-DD date, start hour, end hour (24h)
-  { room: "riverbend", date: nextWeekday(1), start: 10, end: 12 },
-  { room: "brazos", date: nextWeekday(1), start: 14, end: 16 },
-  { room: "esports", date: nextWeekday(2), start: 17, end: 20 },
-];
-
-function nextWeekday(offsetDays) {
-  // Returns a YYYY-MM-DD string for a date `offsetDays` ahead, skipping Sundays.
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
-  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
-  return toISODate(d);
-}
+const SERVER_DOWN_MSG =
+  "Can't reach the booking server. Start it with \"node backend/app.js\" and open http://localhost:8080.";
 
 function toISODate(d) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -233,16 +220,30 @@ function parseLocalDate(str) {
   return new Date(y, m - 1, d);
 }
 
-function checkAvailability(roomId, date, start, hours) {
-  const end = start + hours;
-  const clash = SAMPLE_BOOKINGS.find(
-    (b) => b.room === roomId && b.date === date && start < b.end && end > b.start
-  );
-  return Promise.resolve(
-    clash
-      ? { available: false, message: `Already booked ${formatHour(clash.start)} – ${formatHour(clash.end)} that day.` }
-      : { available: true, message: "This room is available for that time." }
-  );
+// Asks the server whether a room is free. Always resolves to
+// { available, message } — `offline: true` is added if the server can't be reached.
+async function checkAvailability(roomId, date, start, hours) {
+  const params = new URLSearchParams({ room: roomId, date, start, hours });
+  try {
+    const res = await fetch(`/api/availability?${params}`);
+    return await res.json();
+  } catch {
+    return { available: false, offline: true, message: SERVER_DOWN_MSG };
+  }
+}
+
+// Sends the booking to the server. Resolves to { status, data }.
+async function submitBooking(formData) {
+  try {
+    const res = await fetch("/api/bookings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData),
+    });
+    return { status: res.status, data: await res.json() };
+  } catch {
+    return { status: 0, data: { success: false, message: SERVER_DOWN_MSG } };
+  }
 }
 
 function initBookingForm() {
@@ -427,27 +428,56 @@ function initBookingForm() {
       return;
     }
 
-    const res = await updateAvailability();
-    const room = ROOMS.find((r) => r.id === els.room.value);
-    if (!res || !res.available) {
+    // POST the form to the backend; the server validates it again and
+    // checks availability before storing the booking.
+    const submitBtn = form.querySelector("button[type='submit']");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+    const { status, data } = await submitBooking({
+      fullName: els.name.value,
+      email: els.email.value,
+      phone: els.phone.value,
+      room: els.room.value,
+      date: els.date.value,
+      startTime: els.start.value,
+      duration: els.hours.value,
+      attendees: els.people.value,
+      purpose: els.purpose.value,
+      agree: els.agree.checked,
+    });
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Request booking";
+
+    if (status !== 201) {
+      // 400: show the server's field errors next to the matching inputs
+      if (data.errors) {
+        const fieldToKey = { fullName: "name", startTime: "start", duration: "hours", attendees: "people" };
+        Object.entries(data.errors).forEach(([field, msg]) => {
+          const el = els[fieldToKey[field] || field];
+          if (!el) return;
+          el.closest(".field").classList.add("invalid");
+          el.setAttribute("aria-invalid", "true");
+          const errorEl = document.getElementById(`${el.id}-error`);
+          if (errorEl) errorEl.textContent = msg;
+        });
+      }
+      // 409: room was taken (maybe by someone else just now) — refresh the preview
+      if (status === 409) updateAvailability();
       result.className = "form-result show fail";
-      result.textContent = `Sorry, ${room.name} isn't available then. ${res ? res.message : ""} Try another time or room.`;
+      result.textContent = data.message;
+      result.focus();
       return;
     }
 
-    // Phase 3: this is where the form data will be POSTed to the Express backend.
-    const start = Number(els.start.value);
-    const end = start + Number(els.hours.value);
-    SAMPLE_BOOKINGS.push({ room: room.id, date: els.date.value, start, end });
-
-    const niceDate = parseLocalDate(els.date.value).toLocaleDateString("en-US", {
+    const b = data.booking;
+    const niceDate = parseLocalDate(b.date).toLocaleDateString("en-US", {
       weekday: "long", month: "long", day: "numeric", year: "numeric",
     });
     result.className = "form-result show success";
-    result.innerHTML = `<strong>Request received!</strong> ${escapeHTML(els.name.value.trim())}, you're booked in
-      <strong>${room.name}</strong> on ${niceDate}, ${formatHour(start)} – ${formatHour(end)}
-      for ${els.people.value} ${els.people.value === "1" ? "person" : "people"}.
-      A confirmation will go to ${escapeHTML(els.email.value.trim())}.`;
+    result.innerHTML = `<strong>Booking confirmed!</strong> Confirmation number <strong>${escapeHTML(b.id)}</strong>.
+      ${escapeHTML(b.fullName)}, you're booked in <strong>${escapeHTML(b.roomName)}</strong> on ${niceDate},
+      ${formatHour(b.start)} – ${formatHour(b.end)} for ${b.attendees} ${b.attendees === 1 ? "person" : "people"}.
+      A confirmation will go to ${escapeHTML(b.email)}.`;
     result.focus();
 
     form.reset();
