@@ -29,12 +29,12 @@ Requires [Node.js](https://nodejs.org/) 18 or newer. In a terminal, from the pro
 
 ```bash
 npm install
-node backend/app.js
+npm start
 ```
 
-Then open http://localhost:8080. The terminal logs each API request, for example `POST /api/bookings -> 201 (3 ms)`. Press `Ctrl+C` to stop the server.
+(`npm start` runs `node backend/app.js`.) Then open http://localhost:8080. The terminal logs each API request, for example `POST /api/bookings -> 201 (3 ms)`. Press `Ctrl+C` to stop the server.
 
-The server uses port 8080. To use a different port, set the `PORT` environment variable (macOS/Linux: `PORT=3000 node backend/app.js`).
+The server uses port 8080. To use a different port, set the `PORT` environment variable (macOS/Linux: `PORT=3000 npm start`).
 
 > The booking page must be opened through the server (http://localhost:8080), not by double-clicking the HTML file. Otherwise the form can't reach the API and shows a "Can't reach the booking server" message. The other pages work either way.
 

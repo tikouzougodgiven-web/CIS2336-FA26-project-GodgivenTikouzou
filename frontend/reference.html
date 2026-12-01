@@ -48,6 +48,11 @@
             <blockquote>[Pasted the link to this GitHub repository and three screenshots of the Phase 3 assignment page and the Web Project description &amp; specifications, with no additional text.] Then: &ldquo;Yes, stop them&rdquo;, &ldquo;Not yet&rdquo;, &ldquo;just do the assigments&rdquo;</blockquote>
             <p>Claude first reported that the repository's <code>init</code> file and <code>.vscode</code> tasks contained hidden malicious code, and stopped two malware processes on my computer. It then generated the back-end (backend/app.js, data.js, validation.js), connected the booking form in script.js to the API with fetch(), and wrote the back-end documentation in README.md. I reviewed the code and tested the API and the booking page in the browser.</p>
           </li>
+          <li>
+            <p class="meta">Prompt 3 &middot; Claude (Anthropic) &middot; Dec 1, 2026 &middot; Repository cleanup</p>
+            <blockquote>so everething good to go ? do i have anything to do on my side ? is it 100 guaranteed? &mdash; then: clean it first lmk if it changes anything</blockquote>
+            <p>Claude removed the malicious <code>init</code> file and <code>.vscode</code> folder that came with the starter files and changed <code>npm start</code> to run only <code>node backend/app.js</code>. The website itself did not change.</p>
+          </li>
           <!-- Add every new prompt below in the same format:
           <li>
             <p class="meta">Prompt N · Tool · Date · What it was for</p>

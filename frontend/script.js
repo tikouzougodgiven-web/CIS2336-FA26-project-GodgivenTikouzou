@@ -206,7 +206,7 @@ function initFAQ() {
   Bookings are stored on the server, so every visitor sees the same availability.
 */
 const SERVER_DOWN_MSG =
-  "Can't reach the booking server. Start it with \"node backend/app.js\" and open http://localhost:8080.";
+  "Can't reach the booking server. Start it with \"npm start\" and open http://localhost:8080.";
 
 function toISODate(d) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
