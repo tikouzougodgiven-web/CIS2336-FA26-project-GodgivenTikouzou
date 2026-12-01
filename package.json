@@ -4,11 +4,15 @@
   "description": "UH Sugar Land Student Center web app - CIS 2336 Fall 2026",
   "main": "backend/app.js",
   "scripts": {
-    "start": "node backend/app.js"
+    "start": "node backend/app.js",
+    "test": "node --test backend/tests/api.test.js"
   },
   "author": "Godgiven Tikouzou",
   "license": "ISC",
   "dependencies": {
     "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
