@@ -11,6 +11,7 @@ A website where UH Sugar Land students can explore the new Student Center and bo
 - [How to Install and Run the Project](#how-to-install-and-run-the-project)
 - [How to Use the Project](#how-to-use-the-project)
 - [Project Structure](#project-structure)
+- [Front-End Overview](#front-end-overview)
 - [Back-End Overview](#back-end-overview)
 - [API Reference](#api-reference)
 - [How the Front-End and Back-End Work Together](#how-the-front-end-and-back-end-work-together)
@@ -118,6 +119,46 @@ CIS2336-FA26-project-GodgivenTikouzou/
 ├── package.json
 └── README.md
 ```
+
+## Front-End Overview
+
+The front-end is four HTML pages that share one stylesheet (`styles.css`) and one script (`script.js`). No frameworks or build step are used. Every page loads `script.js` with `defer`, and a single `DOMContentLoaded` handler starts each feature. Each `init...()` function checks whether its elements exist on the current page and returns early if not, so the same script works on every page.
+
+### Pages
+
+| Page | Main sections | Element ids used by JavaScript |
+|---|---|---|
+| `index.html` | Hero, room cards, opening hours with live open/closed status, campus map, Developer Contact | `room-cards`, `open-status`, `hours-body`, `developer-contact` |
+| `FAQ.html` | 5 questions as buttons (`.faq-question`) with hidden answer panels, Expand all / Collapse all | `faq-expand`, `faq-collapse` |
+| `roombooking.html` | Booking form, availability line, result message, room guide table | `booking-form`, `availability`, `form-result`, `room-table-body` |
+| `reference.html` | AI prompt log, media credits, sources, technical references | (none) |
+
+All pages share the same header (`site-nav`, `nav-toggle`) and footer (`year`).
+
+### `script.js`
+
+| Section | Functions | What it does |
+|---|---|---|
+| 1. Site data | `NAV_ITEMS`, `HOURS`, `ROOMS` | Menu links, weekly hours (index 0 = Sunday, matching `Date.getDay()`), and the five rooms. Adding a page or room only means adding one object. |
+| 2. Navigation | `buildNavigation()` | Builds the menu from `NAV_ITEMS`, marks the current page with `aria-current="page"`, and adds the mobile ☰ Menu toggle (Escape closes it) |
+| 3. Footer | `initFooterAndScroll()` | Sets the footer year and adds a back-to-top button that appears after scrolling |
+| 4. Homepage | `initHours()`, `initRoomCards()`, `formatHour()` | Fills the hours table, highlights today, shows "Open now" / "Closed right now", and builds the room cards with remote images |
+| 5. FAQ | `initFAQ()` | Toggles each answer and keeps `aria-expanded` in sync for screen readers |
+| 6. Booking | `initBookingForm()`, `checkAvailability()`, `submitBooking()` | Fills the room list, validates each field on blur and on submit, asks the backend for availability, and POSTs the booking (see [How the Front-End and Back-End Work Together](#how-the-front-end-and-back-end-work-together)) |
+| Helpers | `toISODate()`, `parseLocalDate()`, `escapeHTML()` | Local-time date conversion, and escaping user text before inserting it into the page |
+
+### `styles.css`
+
+- Colors and sizes are CSS custom properties on `:root` (for example `--red: #c8102e` for UH red), so the theme can be changed in one place.
+- The layout is responsive: below 760px the menu collapses behind the toggle button and two-column sections stack; below 640px the booking form becomes one column.
+- `prefers-reduced-motion` turns off animations for users who ask for less motion.
+
+### Accessibility
+
+- A "Skip to main content" link on every page
+- Form errors are linked to their inputs with `aria-describedby`, marked with `aria-invalid`, and announced through `aria-live` regions
+- The FAQ follows the W3C accordion pattern; the mobile menu follows the disclosure pattern
+- Images have descriptive `alt` text, and the map iframe has a `title`
 
 ## Back-End Overview
 
