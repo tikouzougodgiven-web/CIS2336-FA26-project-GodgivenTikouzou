@@ -46,7 +46,7 @@
           <li>
             <p class="meta">Prompt 2 &middot; Claude (Anthropic) &middot; Nov 30, 2026 &middot; Phase 3 back-end</p>
             <blockquote>[Pasted the link to this GitHub repository and three screenshots of the Phase 3 assignment page and the Web Project description &amp; specifications, with no additional text.] Then: &ldquo;Yes, stop them&rdquo;, &ldquo;Not yet&rdquo;, &ldquo;just do the assigments&rdquo;</blockquote>
-            <p>Claude first reported that the repository's <code>init</code> file and <code>.vscode</code> tasks contained hidden malicious code, and stopped two malware processes on my computer. It then generated the back-end (backend/app.js, data.js, validation.js), connected the booking form in script.js to the API with fetch(), and wrote the back-end documentation in README.md. I reviewed the code and tested the API and the booking page in the browser.</p>
+            <p>Claude first reported that the repository's <code>init</code> file and <code>.vscode</code> tasks contained hidden malicious code, and stopped two malware processes on my computer. It then generated the back-end (backend/app.js, data.js, validation.js), connected the booking form in script.js to the API with fetch(), and wrote the back-end documentation in README.md. Claude tested the API with curl and the booking page in a browser.</p>
           </li>
           <li>
             <p class="meta">Prompt 3 &middot; Claude (Anthropic) &middot; Dec 1, 2026 &middot; Repository cleanup</p>
@@ -56,12 +56,22 @@
           <li>
             <p class="meta">Prompt 4 &middot; Claude (Anthropic) &middot; Dec 1, 2026 &middot; README and tests</p>
             <blockquote>is everything good to be submitted ? [Attached three screenshots of the Phase 3 assignment page and the project specifications, and the link https://www.freecodecamp.org/news/how-to-write-a-good-readme-file]</blockquote>
-            <p>Claude reorganized README.md to follow the freeCodeCamp README guide (title, description, table of contents, install/run, usage, tests, challenges, credits, license) and added automated API tests (backend/tests/api.test.js, run with npm test). I ran the tests and reviewed the README.</p>
+            <p>Claude reorganized README.md to follow the freeCodeCamp README guide (title, description, table of contents, install/run, usage, tests, challenges, credits, license) and added automated API tests (backend/tests/api.test.js, run with npm test). I ran the tests on my own computer and all 8 passed.</p>
           </li>
           <li>
             <p class="meta">Prompt 5 &middot; Claude (Anthropic) &middot; Dec 1, 2026 &middot; Phase 4 final implementation</p>
             <blockquote>[Attached a screenshot of the Phase 4 assignment page, with no additional text.]</blockquote>
-            <p>Claude checked the repository against the Phase 4 deliverable and added a Front-End Overview section to README.md so the README documents the whole project, not only the back-end. I reviewed the new section.</p>
+            <p>Claude checked the repository against the Phase 4 deliverable and added a Front-End Overview section to README.md so the README documents the whole project, not only the back-end.</p>
+          </li>
+          <li>
+            <p class="meta">Prompts 6&ndash;7 &middot; Claude (Anthropic) &middot; Dec 1&ndash;5, 2026 &middot; Learning Express step by step</p>
+            <blockquote>[Tutoring session.] &ldquo;ok i wanna do it myself&rdquo;, &ldquo;let&rsquo;s start from phase 3&rdquo;, then questions such as &ldquo;should i open a terminal ?&rdquo; and &ldquo;i don&rsquo;t get it&rdquo;, with screenshots of my VS Code editor and browser. Later: &ldquo;you know just change it back to what you did&rdquo;.</blockquote>
+            <p>I asked Claude to teach me the back-end instead of writing it. Following its explanations, I rolled the backend back to Phase 2 and typed the first routes myself: <code>GET /api/rooms</code> and a <code>bookings</code> object with <code>GET /api/bookings</code>, testing each in the browser and committing after each one. I then decided to return to Claude&rsquo;s version, which is what is in this repository now.</p>
+          </li>
+          <li>
+            <p class="meta">Prompt 8 &middot; Claude (Anthropic) &middot; Dec 5, 2026 &middot; Final Phase 3 &amp; 4 submission</p>
+            <blockquote>just do everything for part 3 and 4 and push it</blockquote>
+            <p>Claude pushed the Front-End Overview section of README.md (Prompt 5) and corrected this log so each entry says accurately who did what.</p>
           </li>
           <!-- Add every new prompt below in the same format:
           <li>
